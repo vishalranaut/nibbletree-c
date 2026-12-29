@@ -35,5 +35,17 @@ int main() {
     }
   }
   assert(!insert(&t, 0, 33, 8));
+
+  // Insert an ancestor of an existing leaf, then replace it using
+  // different host bits. Replacement must not consume another slot.
+  Tree sub = {0};
+  assert(insert(&sub, 0x80000001u, 32, 11));
+  assert(insert(&sub, 0x80000000u, 1, 22));
+  unsigned used = sub.used;
+  assert(insert(&sub, UINT32_MAX, 1, 33) && sub.used == used);
+  assert(lookup(&sub, 0x80000001u, &result) && result == 11);
+  assert(lookup(&sub, UINT32_MAX, &result) && result == 33);
+  assert(!lookup(&sub, 0x7fffffffu, &result));
+  assert(!lookup(&sub, UINT32_MAX, NULL));
   return 0;
 }
